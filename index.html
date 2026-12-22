@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>OC Crawler</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#08030f;color:#fff2d6;font:16px system-ui;overflow:hidden}
+main{position:fixed;inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);display:grid;place-items:center}
+canvas{display:block;outline:none;touch-action:none;background:#10051e}
+section{position:absolute;text-align:center;max-width:90%;overflow-wrap:anywhere}
+h1{font: bold clamp(32px,6vw,78px) Georgia;letter-spacing:.05em;margin:0 0 22px}
+progress{width:min(70vw,400px);accent-color:#ac72ff}
+button{position:absolute;right:6px;bottom:6px;background:#1b0929bb;border:1px solid #785592;color:white;font-size:20px;border-radius:6px;padding:3px 8px;cursor:pointer}
+small{display:none;position:absolute;top:10%;color:#cbb2ef}
+@media(orientation:portrait){small{display:block}}
+</style>
+<main>
+<canvas id="game" tabindex="0" aria-label="OC Crawler"></canvas>
+<section><h1>OC CRAWLER</h1><progress value="0" max="1"></progress><p>Entering the dungeon…</p></section>
+<small>Rotate your device for a wider view</small>
+<button aria-label="Toggle fullscreen" title="Fullscreen">⛶</button>
+</main>
+<script>
+const frame=document.querySelector('main'),canvas=document.querySelector('canvas'),loading=document.querySelector('section');
+function fit(){
+ const w=frame.clientWidth,h=frame.clientHeight;
+ canvas.style.width=Math.floor(Math.min(w,h*21/9))+'px';
+ canvas.style.height=Math.floor(Math.min(h,w*3/4))+'px';
+}
+fit();
+new ResizeObserver(fit).observe(frame);
+const full=document.querySelector('button');
+full.hidden=!document.fullscreenEnabled;
+full.onclick=async()=>{if(document.fullscreenElement)await document.exitFullscreen();else await frame.requestFullscreen();canvas.focus()};
+function fail(reason){loading.hidden=false;loading.querySelector('progress').hidden=true;loading.querySelector('p').textContent=String(reason)}
+const loader=document.createElement('script');
+loader.src="Build/OC-Crawler-Web.loader.js";
+loader.onerror=()=>fail("Cannot load the game. Check the Build folder and reload.");
+loader.onload=()=>createUnityInstance(canvas,{
+ dataUrl:"Build/OC-Crawler-Web.data.unityweb",
+ frameworkUrl:"Build/OC-Crawler-Web.framework.js.unityweb",
+ codeUrl:"Build/OC-Crawler-Web.wasm.unityweb",
+ streamingAssetsUrl:"StreamingAssets",
+ companyName:"DefaultCompany",
+ productName:"oc crawler",
+ productVersion:"0.1.0",
+ matchWebGLToCanvasSize:true,
+ devicePixelRatio:Math.min(devicePixelRatio||1,1.5,2560/Math.max(screen.width,screen.height))
+},v=>loading.querySelector('progress').value=v).then(()=>{loading.hidden=true;canvas.focus()}).catch(fail);
+if(location.protocol==='file:')fail("Serve this folder via HTTP or HTTPS to play.");else document.body.appendChild(loader);
+</script>
+</html>
