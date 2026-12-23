@@ -35,12 +35,12 @@ full.hidden=!document.fullscreenEnabled;
 full.onclick=async()=>{if(document.fullscreenElement)await document.exitFullscreen();else await frame.requestFullscreen();canvas.focus()};
 function fail(reason){loading.hidden=false;loading.querySelector('progress').hidden=true;loading.querySelector('p').textContent=String(reason)}
 const loader=document.createElement('script');
-loader.src="Build/OC-Crawler-Web.loader.js";
+loader.src="Build/OC-Clawer-Web 0.2.loader.js";
 loader.onerror=()=>fail("Cannot load the game. Check the Build folder and reload.");
 loader.onload=()=>createUnityInstance(canvas,{
- dataUrl:"Build/OC-Crawler-Web.data.unityweb",
- frameworkUrl:"Build/OC-Crawler-Web.framework.js.unityweb",
- codeUrl:"Build/OC-Crawler-Web.wasm.unityweb",
+ dataUrl:"Build/OC-Clawer-Web 0.2.data.unityweb",
+ frameworkUrl:"Build/OC-Clawer-Web 0.2.framework.js.unityweb",
+ codeUrl:"Build/OC-Clawer-Web 0.2.wasm.unityweb",
  streamingAssetsUrl:"StreamingAssets",
  companyName:"DefaultCompany",
  productName:"oc crawler",
