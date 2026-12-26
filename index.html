@@ -22,6 +22,18 @@ small{display:none;position:absolute;top:10%;color:#cbb2ef}
 <button aria-label="Toggle fullscreen" title="Fullscreen">⛶</button>
 </main>
 <script>
+// Browsers stop animation frames in a hidden tab. That would drop the player out of an online room after a few seconds,
+// so a worker timer runs the game loop at 10 frames per second until the browser draws again.
+{
+ const native=window.requestAnimationFrame.bind(window),waiting=new Map();
+ let last=0,asked=false,drawn=0;
+ const run=time=>{const now=[...waiting.values()];waiting.clear();for(const step of now)step(time)};
+ const ask=()=>{if(!asked){asked=true;native(time=>{asked=false;drawn=performance.now();run(time)})}};
+ window.requestAnimationFrame=step=>{waiting.set(++last,step);ask();return last};
+ window.cancelAnimationFrame=id=>{waiting.delete(id)};
+ const clock=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),100)'])));
+ clock.onmessage=()=>{const time=performance.now();if(time-drawn>250)run(time)};
+}
 const frame=document.querySelector('main'),canvas=document.querySelector('canvas'),loading=document.querySelector('section');
 function fit(){
  const w=frame.clientWidth,h=frame.clientHeight;
@@ -35,12 +47,12 @@ full.hidden=!document.fullscreenEnabled;
 full.onclick=async()=>{if(document.fullscreenElement)await document.exitFullscreen();else await frame.requestFullscreen();canvas.focus()};
 function fail(reason){loading.hidden=false;loading.querySelector('progress').hidden=true;loading.querySelector('p').textContent=String(reason)}
 const loader=document.createElement('script');
-loader.src="Build/OC-Crawler-Web 0.3.loader.js";
+loader.src="Build/OC-Crawler-Web.loader.js";
 loader.onerror=()=>fail("Cannot load the game. Check the Build folder and reload.");
 loader.onload=()=>createUnityInstance(canvas,{
- dataUrl:"Build/OC-Crawler-Web 0.3.data.unityweb",
- frameworkUrl:"Build/OC-Crawler-Web 0.3.framework.js.unityweb",
- codeUrl:"Build/OC-Crawler-Web 0.3.wasm.unityweb",
+ dataUrl:"Build/OC-Crawler-Web.data.unityweb",
+ frameworkUrl:"Build/OC-Crawler-Web.framework.js.unityweb",
+ codeUrl:"Build/OC-Crawler-Web.wasm.unityweb",
  streamingAssetsUrl:"StreamingAssets",
  companyName:"DefaultCompany",
  productName:"oc crawler",
