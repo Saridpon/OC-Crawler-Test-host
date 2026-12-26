@@ -45,7 +45,11 @@ new ResizeObserver(fit).observe(frame);
 const full=document.querySelector('button');
 full.hidden=!document.fullscreenEnabled;
 full.onclick=async()=>{if(document.fullscreenElement)await document.exitFullscreen();else await frame.requestFullscreen();canvas.focus()};
-function fail(reason){loading.hidden=false;loading.querySelector('progress').hidden=true;loading.querySelector('p').textContent=String(reason)}
+function fail(reason){clearTimeout(stall);loading.hidden=false;loading.querySelector('progress').hidden=true;loading.querySelector('p').textContent=String(reason)}
+// Unity only logs a failed download to the console, so say something when the bar stops moving.
+let stall;
+function watch(){clearTimeout(stall);stall=setTimeout(()=>loading.querySelector('p').textContent='Loading has stopped or is very slow. Check your connection, then reload the page.',30000)}
+watch();
 const loader=document.createElement('script');
 loader.src="Build/OC-Crawler-Web.loader.js";
 loader.onerror=()=>fail("Cannot load the game. Check the Build folder and reload.");
@@ -57,9 +61,12 @@ loader.onload=()=>createUnityInstance(canvas,{
  companyName:"DefaultCompany",
  productName:"oc crawler",
  productVersion:"0.1.0",
+ // Unity keeps its own copy of the game data in browser storage and waits for that storage before it downloads anything.
+ // Storage that never answers left the bar empty forever. The normal browser cache still avoids repeat downloads.
+ cacheControl:()=>"no-store",
  matchWebGLToCanvasSize:true,
  devicePixelRatio:Math.min(devicePixelRatio||1,1.5,2560/Math.max(screen.width,screen.height))
-},v=>loading.querySelector('progress').value=v).then(()=>{loading.hidden=true;canvas.focus()}).catch(fail);
+},v=>{loading.querySelector('progress').value=v;watch()}).then(()=>{clearTimeout(stall);loading.hidden=true;canvas.focus()}).catch(fail);
 if(location.protocol==='file:')fail("Serve this folder via HTTP or HTTPS to play.");else document.body.appendChild(loader);
 </script>
 </html>
