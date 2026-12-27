@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="th">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>OC Crawler</title>
@@ -17,9 +17,9 @@ small{display:none;position:absolute;top:10%;color:#cbb2ef}
 </style>
 <main>
 <canvas id="game" tabindex="0" aria-label="OC Crawler"></canvas>
-<section><h1>OC CRAWLER</h1><progress value="0" max="1"></progress><p>Entering the dungeon…</p></section>
-<small>Rotate your device for a wider view</small>
-<button aria-label="Toggle fullscreen" title="Fullscreen">⛶</button>
+<section><h1>OC CRAWLER</h1><progress value="0" max="1"></progress><p>กำลังเข้าสู่ดันเจียน…</p></section>
+<small>หมุนอุปกรณ์เป็นแนวนอน เพื่อให้เห็นภาพกว้างขึ้น</small>
+<button aria-label="เปิดหรือปิดเต็มจอ" title="เต็มจอ">⛶</button>
 </main>
 <script>
 // Browsers stop animation frames in a hidden tab. That would drop the player out of an online room after a few seconds,
@@ -48,11 +48,11 @@ full.onclick=async()=>{if(document.fullscreenElement)await document.exitFullscre
 function fail(reason){clearTimeout(stall);loading.hidden=false;loading.querySelector('progress').hidden=true;loading.querySelector('p').textContent=String(reason)}
 // Unity only logs a failed download to the console, so say something when the bar stops moving.
 let stall;
-function watch(){clearTimeout(stall);stall=setTimeout(()=>loading.querySelector('p').textContent='Loading has stopped or is very slow. Check your connection, then reload the page.',30000)}
+function watch(){clearTimeout(stall);stall=setTimeout(()=>loading.querySelector('p').textContent='การโหลดหยุดหรือช้ามาก ตรวจสอบอินเทอร์เน็ต แล้วโหลดหน้านี้ใหม่',30000)}
 watch();
 const loader=document.createElement('script');
 loader.src="Build/OC-Crawler-Web.loader.js";
-loader.onerror=()=>fail("Cannot load the game. Check the Build folder and reload.");
+loader.onerror=()=>fail("โหลดเกมไม่ได้ ตรวจสอบโฟลเดอร์ Build แล้วโหลดใหม่");
 loader.onload=()=>createUnityInstance(canvas,{
  dataUrl:"Build/OC-Crawler-Web.data.unityweb",
  frameworkUrl:"Build/OC-Crawler-Web.framework.js.unityweb",
@@ -67,6 +67,6 @@ loader.onload=()=>createUnityInstance(canvas,{
  matchWebGLToCanvasSize:true,
  devicePixelRatio:Math.min(devicePixelRatio||1,1.5,2560/Math.max(screen.width,screen.height))
 },v=>{loading.querySelector('progress').value=v;watch()}).then(()=>{clearTimeout(stall);loading.hidden=true;canvas.focus()}).catch(fail);
-if(location.protocol==='file:')fail("Serve this folder via HTTP or HTTPS to play.");else document.body.appendChild(loader);
+if(location.protocol==='file:')fail("ต้องเปิดผ่าน HTTP หรือ HTTPS จึงจะเล่นได้");else document.body.appendChild(loader);
 </script>
 </html>
