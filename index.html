@@ -51,12 +51,12 @@ let stall;
 function watch(){clearTimeout(stall);stall=setTimeout(()=>loading.querySelector('p').textContent='การโหลดหยุดหรือช้ามาก ตรวจสอบอินเทอร์เน็ต แล้วโหลดหน้านี้ใหม่',30000)}
 watch();
 const loader=document.createElement('script');
-loader.src="Build/OC-Crawler-Web.loader.js";
+loader.src="Build/OC Crawler Test host.loader.js";
 loader.onerror=()=>fail("โหลดเกมไม่ได้ ตรวจสอบโฟลเดอร์ Build แล้วโหลดใหม่");
 loader.onload=()=>createUnityInstance(canvas,{
- dataUrl:"Build/OC-Crawler-Web.data.unityweb",
- frameworkUrl:"Build/OC-Crawler-Web.framework.js.unityweb",
- codeUrl:"Build/OC-Crawler-Web.wasm.unityweb",
+ dataUrl:"Build/OC Crawler Test host.data.unityweb",
+ frameworkUrl:"Build/OC Crawler Test host.framework.js.unityweb",
+ codeUrl:"Build/OC Crawler Test host.wasm.unityweb",
  streamingAssetsUrl:"StreamingAssets",
  companyName:"DefaultCompany",
  productName:"oc crawler",
